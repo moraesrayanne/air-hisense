@@ -1,0 +1,8 @@
+# Overlay for the compose project that owns Caddy. Used by proxy/publicar.sh.
+services:
+  caddy:
+    command: [caddy, run, --config, /etc/caddy/air/Caddyfile, --adapter, caddyfile]
+    environment:
+      AIR_DOMAIN: ${AIR_DOMAIN:?}
+    volumes:
+      - ${AIR_PROXY_DIR:?}:/etc/caddy/air:ro

@@ -24,15 +24,15 @@ docker compose exec server python -m air password
 
 O último comando cria a senha do app. A conta, os cômodos e a rede ficam em `conta.env` e `.env`, fora do git.
 
-O container não abre portas na máquina. O proxy chega nele pela rede escolhida, no endereço `air-hisense:8000`. No Caddy:
+O container não abre portas na máquina. O proxy chega nele pela rede escolhida, no endereço `air-hisense:8000`.
+
+Se o proxy for um Caddy de outro projeto do Docker Compose, num serviço chamado `caddy`, este comando faz ele atender também o endereço do app, sem mudar nada nos arquivos do outro projeto:
 
 ```
-ar.exemplo.com {
-	encode zstd gzip
-	header Strict-Transport-Security "max-age=31536000"
-	reverse_proxy air-hisense:8000
-}
+./proxy/publicar.sh ar.exemplo.com nome-do-container-do-caddy
 ```
+
+Rode de novo depois de cada atualização do outro projeto, porque ela recria o Caddy sem o app. Para voltar atrás, use `--desfazer` no lugar do endereço. Num Caddy próprio, basta copiar o bloco de `proxy/Caddyfile`.
 
 ## Dia a dia
 

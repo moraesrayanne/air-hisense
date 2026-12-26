@@ -1,0 +1,11 @@
+# What the Caddy that is already running serves today, untouched, plus the app.
+import /etc/caddy/Caddyfile
+
+{$AIR_DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	reverse_proxy air-hisense:8000
+}
