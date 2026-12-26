@@ -17,3 +17,7 @@ __pycache__/
 *.pyc
 .venv/
 ar/
+
+# App
+node_modules/
+dist/
