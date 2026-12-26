@@ -1,0 +1,19 @@
+# Senhas e contas
+.env
+*.env
+!.env.example
+
+# Resultados dos testes: trazem identificadores do aparelho
+resultado-*.json
+
+# Dados do histórico
+*.db
+*.db-wal
+*.db-shm
+backups/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+ar/
