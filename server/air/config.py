@@ -26,6 +26,14 @@ def parse_rooms(text: str) -> tuple[str, ...]:
 
 ROOMS = parse_rooms(os.environ.get("AIR_ROOMS", ""))
 DEFAULT_PRICE = 1.28  # R$ per kWh
+DEFAULT_LIMIT = 250  # R$ per month
+
+CONFIRM_AFTER_SECONDS = (12, 25, 46)  # extra readings after a command
+TIMER_RETRY_SECONDS = 60
+TIMER_MAX_ATTEMPTS = 60
+
+SESSION_SECONDS = 180 * 24 * 3600
+BACKUPS_KEPT = 14
 
 DEVICE_TYPE = "006"  # portable air conditioner
 

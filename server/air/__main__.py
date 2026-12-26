@@ -1,11 +1,14 @@
-"""Command line: collect, status and room."""
+"""Command line: serve, status, password and room."""
 
 import argparse
 import asyncio
 import logging
+import os
 import sqlite3
 import time
 from datetime import datetime
+from getpass import getpass
+from pathlib import Path
 
 from . import tracker
 from .config import ROOMS, TZ, credentials, db_path
@@ -53,24 +56,45 @@ def match_room(text: str) -> str:
     return found[0]
 
 
+def ask_password(db: sqlite3.Connection) -> None:
+    from .auth import set_password
+
+    password = getpass("Nova senha do app: ")
+    if password != getpass("Repita a senha: "):
+        raise SystemExit("As senhas são diferentes. Nada mudou.")
+    try:
+        set_password(db, password)
+    except ValueError as problem:
+        raise SystemExit(str(problem)) from None
+    print("Senha criada. Quem estava conectado precisa entrar de novo.")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="air")
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("collect", help="lê o ar a cada minuto")
+    commands.add_parser("serve", help="lê o ar a cada minuto e atende o app")
     commands.add_parser("status", help="mostra a última leitura e os últimos usos")
+    commands.add_parser("password", help="cria ou troca a senha do app")
     commands.add_parser("room", help="diz em qual cômodo o ar está").add_argument("name")
     args = parser.parse_args()
+    db = connect(db_path())
 
-    if args.command == "collect":
+    if args.command == "serve":
         from .cloud import Cloud
-        from .collector import Collector
+        from .controller import Controller
+        from .web import serve
 
         logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-        asyncio.run(Collector(connect(db_path()), Cloud(*credentials())).run())
+        cloud = Cloud(*credentials(), os.environ.get("CONNECTLIFE_TEST_SERVER"))
+        files = Path(os.environ.get("AIR_WEB", "../web/dist"))
+        port = int(os.environ.get("AIR_PORT", "8000"))
+        asyncio.run(serve(db, Controller(db, cloud), files, db_path().parent / "backups", port))
     elif args.command == "status":
-        print(status(connect(db_path())))
+        print(status(db))
+    elif args.command == "password":
+        ask_password(db)
     else:
-        db, room = connect(db_path()), match_room(args.name)
+        room = match_room(args.name)
         tracker.set_room(db, room)
         print(f"{room}: vale para o uso atual inteiro." if tracker.open_use(db) else f"{room}: vale para o próximo uso.")
 

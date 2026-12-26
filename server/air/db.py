@@ -48,6 +48,10 @@ CREATE TABLE IF NOT EXISTS prices (
     valid_from TEXT PRIMARY KEY,
     per_kwh REAL NOT NULL
 );
+CREATE TABLE IF NOT EXISTS sessions (
+    token_hash TEXT PRIMARY KEY,
+    expires_at INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS settings (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -69,3 +73,16 @@ def connect(path: Path | str) -> sqlite3.Connection:
             "INSERT INTO prices SELECT '2000-01-01', ? WHERE NOT EXISTS (SELECT 1 FROM prices)", (DEFAULT_PRICE,)
         )
     return db
+
+
+def get_setting(db: sqlite3.Connection, key: str) -> str | None:
+    row = db.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
+    return row["value"] if row else None
+
+
+def set_setting(db: sqlite3.Connection, key: str, value: str | None) -> None:
+    with db:
+        if value is None:
+            db.execute("DELETE FROM settings WHERE key = ?", (key,))
+        else:
+            db.execute("INSERT OR REPLACE INTO settings VALUES (?, ?)", (key, value))

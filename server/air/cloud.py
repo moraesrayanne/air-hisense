@@ -28,6 +28,19 @@ def _integer(value: object) -> int | None:
 class Cloud:
     def __init__(self, email: str, password: str, server: str | None = None):
         self._api = ConnectLifeApi(email, password, server)
+        self._puid: str | None = None
+
+    async def send(self, properties: dict[str, int]) -> None:
+        if self._puid is None:
+            raise Unavailable("o ar ainda não foi encontrado")
+        try:
+            # t_beep = 0 in the same command keeps the unit from beeping
+            values = {key: str(value) for key, value in {**properties, "t_beep": 0}.items()}
+            await self._api.update_appliance(self._puid, values)
+        except LifeConnectAuthError as error:
+            raise LoginRefused(str(error)) from error
+        except (LifeConnectError, aiohttp.ClientError, TimeoutError) as error:
+            raise CloudError(str(error) or type(error).__name__) from error
 
     async def read(self) -> Reading:
         try:
@@ -41,6 +54,7 @@ class Cloud:
         if len(units) != 1:
             raise Unavailable(f"esperava 1 ar portátil na conta, encontrei {len(units)}")
         unit, status = units[0], units[0].status_list
+        self._puid = unit.puid
         if unit.offline_state != 1:
             raise Unavailable("o ar está sem conexão")
         if unit.status_list_cached or "t_power" not in status:
@@ -54,4 +68,7 @@ class Cloud:
             target_temp=_integer(status.get("t_temp")),
             room_temp=float(room_temp) if isinstance(room_temp, (int, float)) else None,
             faults=tuple(sorted(k for k, v in status.items() if k.startswith("f_e_") and v not in (0, ""))),
+            swing=status.get("t_up_down") == 1,
+            sleep=status.get("t_sleep") == 1,
+            quick=status.get("t_super") == 1,
         )

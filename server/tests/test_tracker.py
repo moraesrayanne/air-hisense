@@ -1,14 +1,11 @@
 import unittest
-from datetime import datetime
 
 from air import tracker
-from air.config import TZ, parse_rooms
+from air.config import parse_rooms
 from air.db import connect
 from air.tracker import Reading
 
-
-def at(text: str) -> int:
-    return int(datetime.fromisoformat(text).replace(tzinfo=TZ).timestamp())
+from .helpers import at
 
 
 class TrackerTest(unittest.TestCase):

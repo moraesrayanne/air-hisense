@@ -17,6 +17,9 @@ class Reading:
     target_temp: int | None = None
     room_temp: float | None = None
     faults: tuple[str, ...] = ()
+    swing: bool = False
+    sleep: bool = False
+    quick: bool = False
 
 
 def estimate_watts(reading: Reading) -> float:
