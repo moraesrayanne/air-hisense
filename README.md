@@ -2,22 +2,42 @@
 
 App para controlar um ar-condicionado portátil Hisense e acompanhar o tempo de uso e o custo.
 
-Em fase de planejamento. Por enquanto, o repositório tem só os scripts usados para conhecer o aparelho:
+## O que já existe
 
-| Script | O que faz |
+- **Servidor** (`server/`): lê o ar uma vez por minuto e grava em SQLite cada uso, com tempo ligado, cômodo e custo estimado. Só lê, não envia comandos.
+- **Scripts** (`scripts/`): usados para conhecer o aparelho. `explorar_ar.py` só lê. `testar_comandos.py` envia comandos, um por vez, depois da confirmação.
+
+O app em React e o controle do ar ainda não existem.
+
+## Rodar o servidor
+
+Precisa de Docker e de uma conta do ConnectLife com e-mail e senha.
+
+```
+git clone https://github.com/moraesrayanne/air-hisense.git
+cd air-hisense
+./configurar.sh
+docker compose up -d --build
+```
+
+A conta e os nomes dos cômodos ficam em `conta.env`, fora do git. O container não abre nenhuma porta.
+
+| Para | Comando |
 | --- | --- |
-| `scripts/explorar_ar.py` | Lê as propriedades e o consumo informados pela nuvem. Não envia comandos. |
-| `scripts/testar_comandos.py` | Testa bipe, silencioso e resfriamento rápido. Envia comandos, um por vez, só depois da confirmação. |
+| Ver o que acontece | `docker compose logs -f` |
+| Ver os últimos usos | `docker compose exec server python -m air status` |
+| Trocar o cômodo | `docker compose exec server python -m air room quarto` |
+| Atualizar | `git pull && docker compose up -d --build` |
+| Parar | `docker compose down` |
 
-## Como rodar
+O histórico fica no volume `air-hisense_data`. **Nunca use `docker compose down -v`**, porque isso apaga tudo.
 
-Precisa de Python 3.11 ou mais novo e de uma conta do ConnectLife com e-mail e senha.
+## Testes
 
 ```
-python -m pip install connectlife==0.16.0
-python scripts/explorar_ar.py
+cd server
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -t .
 ```
-
-O login é digitado na hora e não é salvo. Os arquivos `resultado-*.json` podem ter identificadores do aparelho e ficam fora do git.
 
 Usa a biblioteca não oficial [connectlife](https://github.com/oyvindwe/connectlife). Este projeto não tem ligação com a Hisense.

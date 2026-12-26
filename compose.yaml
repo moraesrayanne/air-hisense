@@ -1,0 +1,24 @@
+name: air-hisense
+
+services:
+  server:
+    build: ./server
+    restart: unless-stopped
+    init: true
+    env_file:
+      - path: conta.env
+        format: raw # the password is used exactly as typed
+    volumes:
+      - data:/data
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    cpus: 0.5
+    logging:
+      driver: json-file
+      options: { max-size: 5m, max-file: "3" }
+
+volumes:
+  data:
