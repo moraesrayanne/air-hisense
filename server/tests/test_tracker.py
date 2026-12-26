@@ -2,7 +2,7 @@ import unittest
 from datetime import datetime
 
 from air import tracker
-from air.config import TZ
+from air.config import TZ, parse_rooms
 from air.db import connect
 from air.tracker import Reading
 
@@ -87,6 +87,11 @@ class TrackerTest(unittest.TestCase):
         self.feed("2026-12-26T10:00", 3)
         tracker.record(self.db, Reading(ts=at("2026-12-26T10:01"), is_on=False))
         self.assertIsNone(self.uses()[0]["ended_at"])
+
+    def test_rooms_accept_comma_or_semicolon(self):
+        for text in ("Sala, Quarto 1,Quarto 2", "Sala; Quarto 1;Quarto 2;"):
+            self.assertEqual(parse_rooms(text), ("Sala", "Quarto 1", "Quarto 2"))
+        self.assertEqual(parse_rooms(" "), ("Quarto",))
 
 
 if __name__ == "__main__":

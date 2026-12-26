@@ -8,6 +8,8 @@ services:
     env_file:
       - path: conta.env
         format: raw # the password is used exactly as typed
+    environment:
+      TZ: America/Sao_Paulo # only for the time shown in the logs
     volumes:
       - data:/data
     read_only: true

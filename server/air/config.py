@@ -1,6 +1,7 @@
 """Fixed rules from the product spec, plus the settings read from the environment."""
 
 import os
+import re
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -17,8 +18,13 @@ COOLING_WATTS = 1100
 FAN_WATTS = 127
 MODE_FAN = 0
 
+
 # Room names are personal, so they come from the environment. The first one is the starting room.
-ROOMS = tuple(name.strip() for name in os.environ.get("AIR_ROOMS", "").split(";") if name.strip()) or ("Quarto",)
+def parse_rooms(text: str) -> tuple[str, ...]:
+    return tuple(name.strip() for name in re.split("[;,]", text) if name.strip()) or ("Quarto",)
+
+
+ROOMS = parse_rooms(os.environ.get("AIR_ROOMS", ""))
 DEFAULT_PRICE = 1.28  # R$ per kWh
 
 DEVICE_TYPE = "006"  # portable air conditioner
