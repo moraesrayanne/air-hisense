@@ -2,7 +2,7 @@ name: air-hisense
 
 services:
   server:
-    build: ./server
+    build: .
     restart: unless-stopped
     init: true
     env_file:
@@ -12,6 +12,10 @@ services:
       TZ: America/Sao_Paulo # only for the time shown in the logs
     volumes:
       - data:/data
+    networks:
+      default:
+      edge:
+        aliases: [air-hisense] # the reverse proxy finds the app at air-hisense:8000
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
@@ -24,3 +28,9 @@ services:
 
 volumes:
   data:
+
+networks:
+  default:
+  edge: # the network of the reverse proxy that already runs on this machine
+    external: true
+    name: ${EDGE_NETWORK:?Rode ./configurar.sh para escolher a rede do proxy}
